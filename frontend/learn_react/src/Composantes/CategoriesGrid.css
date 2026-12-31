@@ -1,0 +1,191 @@
+/* ============================================================
+   Categories Grid — Home Page Section
+   ============================================================ */
+
+.cat-grid-section {
+  background: #080c16;
+  padding: 60px 6% 70px;
+}
+
+.cat-grid-header {
+  text-align: center;
+  margin-bottom: 36px;
+}
+
+.cat-grid-title {
+  font-size: clamp(22px, 3vw, 34px);
+  font-weight: 900;
+  color: #f1f5f9;
+  margin: 0 0 8px;
+  letter-spacing: -0.3px;
+}
+
+.cat-grid-sub {
+  font-size: 15px;
+  color: #64748b;
+  margin: 0;
+}
+
+.cat-grid-light {
+  background: #ffffff;
+}
+
+.cat-grid-light .cat-grid-title,
+.cat-grid-light .cat-grid-sub {
+  color: #111827;
+}
+
+.cat-reveal-item {
+  display: block;
+  height: 100%;
+}
+
+.cat-grid-home .cat-grid {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.cat-grid-home .cat-reveal-item {
+  width: min(320px, 100%);
+  flex: 0 1 320px;
+}
+
+.cat-grid-home .cat-card {
+  width: min(320px, 100%);
+  flex: 0 1 320px;
+}
+
+/* Grid */
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 18px;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+/* Card */
+.cat-card {
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: pointer;
+  background: #0f172a;
+  border: 1px solid rgba(255,255,255,0.07);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.4);
+  height: 100%;
+}
+
+.cat-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 14px 36px rgba(79,140,255,0.2);
+  border-color: rgba(79,140,255,0.35);
+}
+
+/* Image area */
+.cat-card-img {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #1e293b;
+}
+
+.cat-card-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s ease;
+}
+
+.cat-card:hover .cat-card-img img {
+  transform: scale(1.08);
+}
+
+.cat-card-placeholder {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #1e293b, #0f172a);
+  animation: cat-shimmer 1.8s ease infinite;
+}
+
+@keyframes cat-shimmer {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.6; }
+}
+
+.cat-card-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent 40%,
+    rgba(0,0,0,0.55) 100%
+  );
+  pointer-events: none;
+}
+
+/* Label bar */
+.cat-card-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 16px;
+  background: #0f172a;
+}
+
+.cat-card-label span {
+  font-size: 14px;
+  font-weight: 700;
+  color: #f1f5f9;
+  letter-spacing: 0.2px;
+}
+
+.cat-arrow {
+  width: 18px;
+  height: 18px;
+  color: #4f8cff;
+  flex-shrink: 0;
+  transition: transform 0.2s;
+}
+
+.cat-card:hover .cat-arrow {
+  transform: translateX(4px);
+}
+
+.cat-grid-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+.cat-see-more-btn {
+  border: 1px solid #60a5fa;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 11px 26px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cat-see-more-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(37, 99, 235, 0.35);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .cat-grid-section { padding: 40px 4% 50px; }
+  .cat-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+}
+
+@media (max-width: 480px) {
+  .cat-grid { grid-template-columns: repeat(2, 1fr); }
+}

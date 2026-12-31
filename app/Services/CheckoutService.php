@@ -1,10 +1,10 @@
 <?php
-// Extrait de SnowGames. Seul le parcours de commande du panier est conservé.
 
 namespace App\Services;
 
 use App\Models\Cart;
 use App\Models\CartItem;
+use App\Models\Category;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
@@ -43,6 +43,21 @@ class CheckoutService
             ->groupBy('product_id')
             ->map(fn ($group) => (int) $group->sum('quantity'))
             ->all();
+    }
+
+    /**
+     * @param  array<int, array{product_id: int, quantity: int}>  $lines
+     * @return array<int, int>
+     */
+    private function aggregateDemandFromPromoLines(array $lines): array
+    {
+        $by = [];
+        foreach ($lines as $row) {
+            $pid = (int) $row['product_id'];
+            $by[$pid] = ($by[$pid] ?? 0) + (int) $row['quantity'];
+        }
+
+        return $by;
     }
 
     /**
@@ -203,6 +218,128 @@ class CheckoutService
             }
 
             CartItem::query()->where('cart_id', $cart->id)->delete();
+
+            $payment = Payment::create([
+                'order_id' => $order->id,
+                'user_id' => $userId,
+                'status' => Payment::STATUS_PENDING,
+                'idempotency_key' => $idempotencyKey,
+                'psp_reference' => null,
+                'amount_minor' => $totalMinor,
+                'currency' => $currency,
+            ]);
+
+            return [$order->load(['items.product.category']), $payment];
+        }, self::TX_ATTEMPTS);
+    }
+
+    /**
+     * @param  array<int, array{product_id: int, quantity: int}>  $lines
+     * @return array{0: \App\Models\Order, 1: \App\Models\Payment}
+     */
+    public function checkoutPromo(int $userId, array $lines, string $address, string $phone, array $offersIds, string $idempotencyKey): array
+    {
+        return DB::transaction(function () use ($userId, $lines, $address, $phone, $offersIds, $idempotencyKey) {
+            $existing = Payment::query()
+                ->where('user_id', $userId)
+                ->where('idempotency_key', $idempotencyKey)
+                ->lockForUpdate()
+                ->first();
+            if ($existing) {
+                $ord = Order::query()->whereKey($existing->order_id)->with(['items.product.category'])->first();
+                if (! $ord) {
+                    $this->throwFail('Idempotent replay failed: order missing.', 500);
+                }
+
+                return [$ord, $existing];
+            }
+
+            $demandByProduct = $this->aggregateDemandFromPromoLines($lines);
+            $sortedProductIds = array_keys($demandByProduct);
+            sort($sortedProductIds, SORT_NUMERIC);
+
+            $products = $this->lockProductsBySortedIds($sortedProductIds, ['category']);
+
+            if ($products->count() !== count($sortedProductIds)) {
+                $this->throwFail('Product not found', 422);
+            }
+
+            foreach ($lines as $row) {
+                $pid = (int) $row['product_id'];
+                $p = $products->get($pid);
+
+                if (! $p) {
+                    $this->throwFail('Product not found', 422);
+                }
+
+                if (! in_array((int) $p->category_id, $offersIds, true)) {
+                    $this->throwFail(
+                        'Promotional checkout only allows products from offers / promotion categories.',
+                        422
+                    );
+                }
+
+                if ($p->offer_ends_at && $p->offer_ends_at->isPast()) {
+                    $this->throwFail("The offer for \"{$p->name}\" has ended.", 422);
+                }
+            }
+
+            foreach ($demandByProduct as $productId => $need) {
+                $p = $products->get((int) $productId);
+                if (! $p) {
+                    $this->throwFail('Product not found', 422);
+                }
+                if ((int) $p->stock < (int) $need) {
+                    $this->throwFail(
+                        "Not enough stock for: {$p->name}",
+                        422,
+                        ['product_id' => $p->id, 'available' => (int) $p->stock, 'requested' => (int) $need]
+                    );
+                }
+            }
+
+            $lineTotals = [];
+            $currency = 'MAD';
+            foreach ($lines as $row) {
+                $p = $products->get((int) $row['product_id']);
+                $qty = (int) $row['quantity'];
+                $unit = (int) $p->price_minor;
+                $currency = (string) $p->currency;
+                $lineTotals[] = PricingService::lineTotalMinor($unit, $qty);
+            }
+            $subtotal = PricingService::subtotalFromLineTotals($lineTotals);
+            $tax = PricingService::taxFromSubtotalMinor($subtotal, 0);
+            $totalMinor = PricingService::orderTotalMinor($subtotal, $tax, 0, 0);
+
+            $order = Order::create([
+                'user_id' => $userId,
+                'customer_order_seq' => $this->nextCustomerOrderSeq($userId),
+                'total_minor' => $totalMinor,
+                'currency' => $currency,
+                'status' => 'pending',
+                'address' => $address,
+                'phone' => $phone,
+            ]);
+
+            foreach ($lines as $row) {
+                $p = $products->get((int) $row['product_id']);
+                $qty = (int) $row['quantity'];
+                $unit = (int) $p->price_minor;
+                $lineTotal = PricingService::lineTotalMinor($unit, $qty);
+                OrderItem::create([
+                    'order_id' => $order->id,
+                    'product_id' => $p->id,
+                    'quantity' => $qty,
+                    'unit_price_minor' => $unit,
+                    'line_total_minor' => $lineTotal,
+                    'currency' => (string) $p->currency,
+                ]);
+            }
+
+            foreach ($demandByProduct as $productId => $need) {
+                $p = $products->get((int) $productId);
+                $this->decrementProductStockOrFail((int) $productId, (int) $need, (string) $p->name);
+            }
 
             $payment = Payment::create([
                 'order_id' => $order->id,

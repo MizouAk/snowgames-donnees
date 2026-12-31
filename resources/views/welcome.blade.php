@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ config('app.name', 'Laravel') }}</title>
+</head>
+<body style="font-family: system-ui; padding: 2rem;">
+    <p>API backend. Use the React app for the storefront.</p>
+</body>
+</html>

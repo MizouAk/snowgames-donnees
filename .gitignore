@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+/vendor/
+node_modules/
+.venv/
+*.log
+*.sqlite*
+__pycache__/
+.phpunit.result.cache
+/public/spa/
+/public/storage
+/frontend/learn_react/build/
+/storage/*.key
+/storage/**/*.json
+/.idea/
+.DS_Store

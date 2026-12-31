@@ -1,0 +1,121 @@
+.products-section {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  padding: 20px 0 40px;
+  background: #ffffff;
+}
+
+.products-list {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.products-list-loading,
+.products-list-error,
+.products-list-empty {
+  text-align: center;
+  padding: 40px 20px;
+  font-size: 18px;
+  color: #6b7280;
+}
+
+.products-list-error {
+  color: #ef4444;
+}
+
+.products-list-empty {
+  color: #9ca3af;
+}
+
+/* Pagination Styles */
+.pagination {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 20px;
+  margin-top: 20px;
+}
+
+@media (max-width: 1200px) {
+  .products-list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .products-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .products-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pagination-btn,
+.pagination-prev,
+.pagination-next {
+  padding: 10px 16px;
+  border: 2px solid #e5e7eb;
+  background-color: white;
+  color: #111827;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+.pagination-btn:hover:not(:disabled) {
+  border-color: #3b82f6;
+  color: #3b82f6;
+  background-color: #f0f9ff;
+  transform: translateY(-2px);
+}
+
+.pagination-btn.active {
+  background-color: #3b82f6;
+  color: white;
+  border-color: #3b82f6;
+}
+
+.pagination-prev,
+.pagination-next {
+  padding: 10px 14px;
+  font-size: 13px;
+}
+
+.pagination-prev:hover:not(:disabled),
+.pagination-next:hover:not(:disabled) {
+  background-color: #3b82f6;
+  color: white;
+  border-color: #3b82f6;
+}
+
+.pagination-btn:disabled,
+.pagination-prev:disabled,
+.pagination-next:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background-color: #f3f4f6;
+}
+
+@media (max-width: 768px) {
+  .pagination {
+    gap: 6px;
+    padding: 15px 10px;
+  }
+
+  .pagination-btn,
+  .pagination-prev,
+  .pagination-next {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+}

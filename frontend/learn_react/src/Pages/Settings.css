@@ -1,0 +1,133 @@
+.settings-page {
+  background: linear-gradient(160deg, #0a0f1e 0%, #0d1b3e 60%, #111827 100%);
+  min-height: 80vh;
+  padding: 48px 8% 64px;
+  color: white;
+}
+
+.settings-container {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.settings-title {
+  font-size: clamp(22px, 2.5vw, 30px);
+  font-weight: 800;
+  color: #f1f5f9;
+  margin: 0 0 6px;
+}
+
+.settings-sub {
+  color: #64748b;
+  font-size: 14px;
+  margin: 0 0 36px;
+}
+
+.settings-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 28px 32px;
+  margin-bottom: 20px;
+  transition: border-color 0.2s;
+}
+
+.settings-card:hover {
+  border-color: rgba(59, 130, 246, 0.25);
+}
+
+.scard-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #e2e8f0;
+  margin: 0 0 20px;
+}
+
+.scard-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.scard-form label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.scard-form input {
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  color: #f1f5f9;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.scard-form input:focus {
+  border-color: rgba(59, 130, 246, 0.5);
+  background: rgba(59, 130, 246, 0.06);
+}
+
+.scard-form input::placeholder {
+  color: #475569;
+}
+
+.scard-btn {
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 11px 28px;
+  background: linear-gradient(135deg, #1d4ed8, #3b82f6);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 130px;
+  justify-content: center;
+}
+
+.scard-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+}
+
+.scard-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.scard-msg {
+  font-size: 13px;
+  font-weight: 500;
+  padding: 8px 14px;
+  border-radius: 8px;
+  margin: 2px 0;
+}
+
+.scard-msg.success {
+  background: rgba(16, 185, 129, 0.1);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.scard-msg.error {
+  background: rgba(239, 68, 68, 0.08);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+@media (max-width: 640px) {
+  .settings-page { padding: 28px 5% 48px; }
+  .settings-card { padding: 20px; }
+  .scard-btn { width: 100%; }
+}

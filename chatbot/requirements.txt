@@ -1,0 +1,9 @@
+flask
+flask-cors
+python-dotenv
+requests
+google-generativeai
+rapidfuzz
+redis
+PyJWT>=2.8.0
+gunicorn>=22.0.0
